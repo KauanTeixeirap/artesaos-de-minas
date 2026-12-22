@@ -1,0 +1,55 @@
+:root {
+  /* Warm Minas Gerais craft editorial palette */
+  --bg-canvas: #f7f3ec;
+  --bg-canvas-tint: #f1ebe0;
+  --bg-surface: #fffdf9;
+  --bg-surface-soft: #f5f0e7;
+  --bg-contact: #ece9e3;
+  --bg-contact-hover: #e2ddd5;
+  --bg-contact-active: #d6cfc5;
+
+  --text-primary: #1e1a17;
+  --text-secondary: #5a5149;
+  --text-muted: #766c63;
+
+  --accent-copper: #b4532a;
+  --accent-copper-dark: #933e1c;
+  --accent-copper-soft: #f4e4db;
+  --accent-copper-ink: #6e2d13;
+
+  /* Status tokens */
+  --status-novo-bg: #ebe8e3;
+  --status-novo-ink: #4a4540;
+  --status-conversado-bg: #f6ead4;
+  --status-conversado-ink: #8a560f;
+  --status-parceiro-bg: #deefe4;
+  --status-parceiro-ink: #225437;
+
+  --star-active: #c88a1e;
+  --danger-ink: #a62b2b;
+  --danger-bg: #fae8e8;
+
+  /* Borders & subtle elevation */
+  --border-subtle: rgba(30, 26, 23, 0.1);
+  --border-strong: rgba(30, 26, 23, 0.18);
+  --shadow-card: 0 1px 2px rgba(30, 26, 23, 0.05), 0 6px 18px rgba(30, 26, 23, 0.04);
+  --shadow-card-hover: 0 4px 10px rgba(30, 26, 23, 0.06), 0 14px 30px rgba(30, 26, 23, 0.07);
+  --shadow-modal: 0 24px 60px rgba(24, 18, 12, 0.24);
+  --shadow-fab: 0 8px 24px rgba(147, 62, 28, 0.34);
+
+  /* Typography */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Radii */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-med: 240ms;
+}
