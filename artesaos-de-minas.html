@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Artesãos de Minas — Prévia Interativa</title>
+  <style>
+    .adm-root {
+      --adm-canvas: #f7f3ec;
+      --adm-surface: #fffdf9;
+      --adm-surface-soft: #f5f0e7;
+      --adm-contact: #ece9e3;
+      --adm-contact-hover: #e2ddd5;
+      --adm-contact-active: #d6cfc5;
+      --adm-ink: #1e1a17;
+      --adm-secondary: #5a5149;
+      --adm-muted: #766c63;
+      --adm-copper: #b4532a;
+      --adm-copper-dark: #933e1c;
+      --adm-copper-soft: #f4e4db;
+      --adm-copper-ink: #6e2d13;
+      --adm-novo-bg: #ebe8e3;
+      --adm-novo-ink: #4a4540;
+      --adm-conv-bg: #f6ead4;
+      --adm-conv-ink: #8a560f;
+      --adm-parc-bg: #deefe4;
+      --adm-parc-ink: #225437;
+      --adm-star: #c88a1e;
+      --adm-danger: #a62b2b;
+      --adm-danger-bg: #fae8e8;
+      --adm-border: rgba(30, 26, 23, 0.1);
+      --adm-border-strong: rgba(30, 26, 23, 0.18);
+      --adm-shadow-card: 0 1px 2px rgba(30, 26, 23, 0.05), 0 6px 18px rgba(30, 26, 23, 0.04);
+      --adm-shadow-modal: 0 24px 60px rgba(24, 18, 12, 0.24);
+      --adm-font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+      --adm-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f7f3ec;
+      color: #1e1a17;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    img { display: block; max-width: 100%; }
+    :focus-visible { outline: 2px solid #b4532a; outline-offset: 2px; }
+
+    .adm-root {
+      min-height: 100dvh;
+      background:
+        radial-gradient(ellipse 90% 55% at 10% -10%, rgba(180, 83, 42, 0.07), transparent 60%),
+        radial-gradient(ellipse 75% 45% at 95% 0%, rgba(200, 138, 30, 0.06), transparent 60%),
+        var(--adm-canvas);
+      color: var(--adm-ink);
+      font-family: var(--adm-font-sans);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 16px 96px;
+    }
+    @media (min-width: 720px) {
+      .app-shell { padding: 0 28px 64px; }
+    }
+
+    /* Header */
+    .site-header { padding: 18px 0 14px; border-bottom: 1px solid var(--adm-border); }
+    .header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
+    .brand-group { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1 1 auto; }
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
+      background: linear-gradient(145deg, #f3e4d8 0%, #ead5c5 100%);
+      border: 1px solid rgba(180, 83, 42, 0.18);
+      display: grid; place-items: center;
+    }
+    .brand-mark svg { width: 28px; height: 28px; }
+    .brand-title {
+      margin: 0; font-family: var(--adm-font-display);
+      font-size: clamp(1.45rem, 3.6vw, 1.95rem);
+      font-weight: 700; letter-spacing: -0.02em; line-height: 1.08;
+    }
+    .brand-subtitle { margin: 3px 0 0; font-size: 0.85rem; color: var(--adm-secondary); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 42px; padding: 0 15px; border-radius: 999px;
+      border: 1px solid transparent; font-size: 0.875rem; font-weight: 600;
+      text-decoration: none; white-space: nowrap;
+      transition: background-color 150ms ease, transform 150ms ease, border-color 150ms ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--adm-copper); color: #fffdf9; box-shadow: 0 2px 6px rgba(147, 62, 28, 0.24); }
+    .btn-primary:hover { background: var(--adm-copper-dark); }
+    .btn-secondary { background: var(--adm-surface); color: var(--adm-ink); border-color: var(--adm-border); }
+    .btn-secondary:hover { background: var(--adm-surface-soft); border-color: var(--adm-border-strong); }
+    .btn-ghost { background: transparent; color: var(--adm-secondary); padding: 0 10px; }
+    .btn-ghost:hover { background: rgba(30, 26, 23, 0.05); color: var(--adm-ink); }
+    .btn-danger { background: var(--adm-danger-bg); color: var(--adm-danger); border-color: rgba(166, 43, 43, 0.2); }
+    .btn-danger:hover { background: #f5d8d8; }
+    .header-add-btn { display: none; }
+    @media (min-width: 680px) { .header-add-btn { display: inline-flex; } }
+
+    .menu-anchor { position: relative; }
+    .dropdown-panel {
+      position: absolute; top: calc(100% + 8px); right: 0; min-width: 220px; padding: 6px;
+      background: var(--adm-surface); border: 1px solid var(--adm-border); border-radius: 16px;
+      box-shadow: var(--adm-shadow-modal); z-index: 40; display: flex; flex-direction: column; gap: 2px;
+    }
+    .dropdown-item {
+      display: flex; align-items: center; gap: 9px; width: 100%; min-height: 40px; padding: 8px 12px;
+      border: 0; border-radius: 8px; background: transparent; color: var(--adm-ink);
+      font-size: 0.875rem; font-weight: 500; text-align: left;
+    }
+    .dropdown-item:hover { background: var(--adm-surface-soft); }
+    .dropdown-item-danger { color: var(--adm-danger); }
+    .dropdown-item-danger:hover { background: var(--adm-danger-bg); }
+    .dropdown-sep { height: 1px; margin: 4px 6px; background: var(--adm-border); }
+
+    .header-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 13px; }
+    .summary-stats { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.85rem; color: var(--adm-secondary); }
+    .summary-stats strong { color: var(--adm-ink); font-weight: 700; }
+    .summary-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--adm-border-strong); }
+    .radar-toggle {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px;
+      border-radius: 999px; border: 1px solid rgba(180, 83, 42, 0.22);
+      background: rgba(244, 228, 219, 0.7); color: var(--adm-copper-ink); font-size: 0.8rem; font-weight: 600;
+    }
+    .radar-toggle:hover { background: var(--adm-copper-soft); }
+    .radar-drawer {
+      margin-top: 12px; padding: 12px; border-radius: 16px; background: var(--adm-surface);
+      border: 1px solid rgba(180, 83, 42, 0.16); display: grid; grid-template-columns: 1fr; gap: 9px;
+    }
+    @media (min-width: 720px) { .radar-drawer { grid-template-columns: repeat(3, 1fr); } }
+    .radar-item {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+      padding: 10px 12px; border-radius: 12px; border: 1px solid var(--adm-border);
+      background: var(--adm-surface-soft); text-align: left;
+    }
+    .radar-item:hover { background: var(--adm-copper-soft); border-color: rgba(180, 83, 42, 0.3); }
+    .radar-item-title { font-size: 0.875rem; font-weight: 700; color: var(--adm-ink); }
+    .radar-item-detail { font-size: 0.78rem; color: var(--adm-secondary); }
+
+    /* Controls */
+    .controls-sticky {
+      position: sticky; top: 0; z-index: 20; margin: 0 -16px; padding: 12px 16px 10px;
+      background: rgba(247, 243, 236, 0.95); backdrop-filter: blur(8px);
+    }
+    @media (min-width: 720px) { .controls-sticky { margin: 0 -28px; padding: 14px 28px 12px; } }
+    .search-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .search-box { position: relative; flex: 1 1 100%; min-width: 0; }
+    @media (min-width: 560px) { .search-box { flex: 1 1 240px; } }
+    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--adm-muted); pointer-events: none; }
+    .search-input {
+      width: 100%; min-height: 46px; padding: 0 40px 0 42px; border-radius: 999px;
+      border: 1px solid var(--adm-border); background: var(--adm-surface);
+      font-size: 0.94rem; color: var(--adm-ink);
+    }
+    .search-input:focus { outline: none; border-color: var(--adm-copper); box-shadow: 0 0 0 3px rgba(180, 83, 42, 0.14); }
+    .search-clear {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      width: 30px; height: 30px; border-radius: 50%; border: 0;
+      background: var(--adm-surface-soft); color: var(--adm-secondary); display: grid; place-items: center;
+    }
+
+    .filter-trigger {
+      display: inline-flex; align-items: center; gap: 7px; min-height: 46px; padding: 0 16px;
+      border-radius: 999px; border: 1px solid var(--adm-border); background: var(--adm-surface);
+      color: var(--adm-ink); font-size: 0.9rem; font-weight: 600; white-space: nowrap;
+    }
+    .filter-trigger.is-active, .filter-trigger[aria-expanded="true"] {
+      background: var(--adm-ink); border-color: var(--adm-ink); color: #fffdf9;
+    }
+    .filter-count-badge {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 21px; height: 21px;
+      padding: 0 6px; border-radius: 999px; background: var(--adm-copper); color: #fffdf9;
+      font-size: 0.75rem; font-weight: 700;
+    }
+    .clear-filters-btn {
+      display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 12px;
+      border: 0; border-radius: 999px; background: var(--adm-copper-soft);
+      color: var(--adm-copper-ink); font-size: 0.84rem; font-weight: 600; white-space: nowrap;
+    }
+
+    .filters-panel {
+      margin-top: 10px; border-radius: 16px; background: var(--adm-surface);
+      border: 1px solid var(--adm-border); box-shadow: var(--adm-shadow-card); overflow: hidden;
+    }
+    .filter-section { border-bottom: 1px solid var(--adm-border); }
+    .filter-section:last-of-type { border-bottom: 0; }
+    .filter-section-trigger {
+      width: 100%; min-height: 48px; padding: 10px 16px; border: 0; background: transparent;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 0.9rem; font-weight: 700; color: var(--adm-ink); text-align: left;
+    }
+    .filter-section-trigger:hover { background: var(--adm-surface-soft); }
+    .filter-section-meta { display: flex; align-items: center; gap: 8px; color: var(--adm-secondary); font-size: 0.8rem; font-weight: 600; }
+    .filter-section-body { padding: 2px 16px 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px;
+      border-radius: 999px; border: 1px solid var(--adm-border); background: var(--adm-surface-soft);
+      color: var(--adm-ink); font-size: 0.84rem; font-weight: 500;
+    }
+    .chip:hover { border-color: var(--adm-border-strong); background: var(--adm-contact); }
+    .chip.is-selected { background: var(--adm-copper); border-color: var(--adm-copper); color: #fffdf9; font-weight: 600; }
+    .chip-count { font-size: 0.75rem; opacity: 0.78; }
+    .filters-footer-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 16px; background: var(--adm-surface-soft); border-top: 1px solid var(--adm-border);
+    }
+
+    .toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .results-summary { font-size: 0.84rem; color: var(--adm-secondary); font-weight: 500; }
+    .toolbar-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+    @media (min-width: 680px) { .toolbar-controls { width: auto; justify-content: flex-end; } }
+    .segmented { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--adm-surface-soft); border: 1px solid var(--adm-border); flex-shrink: 0; }
+    .segmented-btn { min-height: 30px; padding: 0 9px; border: 0; border-radius: 999px; background: transparent; color: var(--adm-secondary); font-size: 0.78rem; font-weight: 600; }
+    .segmented-btn.is-selected { background: var(--adm-surface); color: var(--adm-ink); box-shadow: 0 1px 2px rgba(30, 26, 23, 0.08); }
+    .sort-select {
+      min-height: 36px; min-width: 0; flex: 0 1 auto; padding: 0 10px; border-radius: 999px;
+      border: 1px solid var(--adm-border); background: var(--adm-surface); color: var(--adm-ink);
+      font-size: 0.78rem; font-weight: 600;
+    }
+
+    /* Grid & Cards — NO OVERLAYS ABOVE CONTACT LINKS */
+    .content-area { margin-top: 14px; }
+    .group-section + .group-section { margin-top: 26px; }
+    .group-heading { display: flex; align-items: baseline; gap: 8px; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--adm-border); }
+    .group-heading h2 { margin: 0; font-family: var(--adm-font-display); font-size: 1.18rem; font-weight: 700; }
+    .group-count { font-size: 0.82rem; color: var(--adm-muted); font-weight: 600; }
+
+    .artisan-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 680px) { .artisan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+    @media (min-width: 1020px) { .artisan-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
+
+    .artisan-card {
+      position: relative; display: flex; flex-direction: column;
+      background: var(--adm-surface); border: 1px solid var(--adm-border);
+      border-radius: 22px; box-shadow: var(--adm-shadow-card); overflow: hidden;
+      transition: transform 150ms ease, box-shadow 150ms ease;
+    }
+    .artisan-card:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(30, 26, 23, 0.06), 0 14px 30px rgba(30, 26, 23, 0.07); }
+    .artisan-card.is-featured { border-color: rgba(200, 138, 30, 0.42); }
+    .card-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; flex: 1 1 auto; }
+    .card-open-area {
+      flex: 1 1 auto; min-width: 0; padding: 16px 8px 14px 16px; border: 0; background: transparent;
+      text-align: left; display: flex; flex-direction: column; gap: 10px;
+    }
+    .card-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .avatar {
+      width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
+      background: linear-gradient(135deg, #ecd8cb 0%, #dfc0ad 100%); color: var(--adm-copper-ink);
+      font-family: var(--adm-font-display); font-weight: 700; font-size: 1rem;
+      display: grid; place-items: center; border: 1px solid rgba(180, 83, 42, 0.16);
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-lg { width: 68px; height: 68px; font-size: 1.35rem; }
+    .card-title-block { min-width: 0; flex: 1 1 auto; }
+    .card-name { margin: 0; font-family: var(--adm-font-display); font-size: 1.1rem; font-weight: 700; line-height: 1.22; }
+    .card-city { margin: 3px 0 0; display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--adm-secondary); }
+    .star-toggle {
+      flex-shrink: 0; width: 44px; height: 44px; margin: 10px 8px 0 0; border: 0; border-radius: 50%;
+      background: transparent; color: var(--adm-muted); display: grid; place-items: center;
+    }
+    .star-toggle:hover { background: var(--adm-surface-soft); color: var(--adm-star); }
+    .star-toggle.is-featured { color: var(--adm-star); }
+    .card-produces { margin: 0; font-size: 0.94rem; font-weight: 600; color: var(--adm-ink); }
+    .card-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .status-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .status-novo { background: var(--adm-novo-bg); color: var(--adm-novo-ink); }
+    .status-conversado { background: var(--adm-conv-bg); color: var(--adm-conv-ink); }
+    .status-parceiro { background: var(--adm-parc-bg); color: var(--adm-parc-ink); }
+    .category-pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; background: var(--adm-surface-soft); color: var(--adm-secondary); font-size: 0.74rem; font-weight: 600; }
+    .card-handle-note { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.8rem; color: var(--adm-secondary); }
+    .probavel-tag { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; background: var(--adm-conv-bg); color: var(--adm-conv-ink); font-size: 0.7rem; font-weight: 700; }
+    .thumb-strip { display: flex; gap: 6px; align-items: center; }
+    .thumb-mini { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; border: 1px solid var(--adm-border); }
+    .thumb-more { width: 42px; height: 42px; border-radius: 10px; background: var(--adm-surface-soft); color: var(--adm-secondary); font-size: 0.76rem; font-weight: 700; display: grid; place-items: center; }
+
+    /* Contact Bar */
+    .card-contact-bar { position: relative; z-index: 2; padding: 12px 14px 14px; border-top: 1px solid var(--adm-border); background: rgba(247, 243, 236, 0.45); }
+    .contact-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; position: relative; z-index: 2; }
+    .contact-btn {
+      position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; min-height: 48px; padding: 7px 6px; border-radius: 12px;
+      background: var(--adm-contact); border: 1px solid rgba(30, 26, 23, 0.06);
+      color: var(--adm-ink); text-decoration: none; font-size: 0.76rem; font-weight: 600; line-height: 1.1; text-align: center;
+      touch-action: manipulation;
+    }
+    .contact-actions.is-large .contact-btn { min-height: 58px; padding: 10px 8px; font-size: 0.84rem; gap: 4px; }
+    a.contact-btn:hover { background: var(--adm-contact-hover); }
+    a.contact-btn:active { background: var(--adm-contact-active); transform: scale(0.97); }
+    .contact-btn svg { width: 20px; height: 20px; flex-shrink: 0; pointer-events: none; }
+    .contact-actions.is-large .contact-btn svg { width: 24px; height: 24px; }
+    .contact-btn-label { pointer-events: none; }
+    .contact-btn-sub { font-size: 0.65rem; font-weight: 700; color: var(--adm-conv-ink); line-height: 1; pointer-events: none; }
+    .contact-btn.is-disabled { background: #f1eee9; color: #a09890; border-style: dashed; border-color: rgba(30, 26, 23, 0.1); cursor: not-allowed; }
+    .contact-btn.is-disabled svg { opacity: 0.35; filter: grayscale(1); }
+
+    /* Empty State & FAB */
+    .empty-state {
+      margin: 28px auto; max-width: 460px; padding: 34px 22px; text-align: center;
+      border-radius: 22px; background: var(--adm-surface); border: 1px dashed var(--adm-border-strong);
+    }
+    .empty-state h3 { margin: 0 0 8px; font-family: var(--adm-font-display); font-size: 1.2rem; }
+    .empty-state p { margin: 0 0 18px; color: var(--adm-secondary); font-size: 0.92rem; }
+    .mobile-fab {
+      position: fixed; right: 18px; bottom: 18px; z-index: 30;
+      display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 20px;
+      border-radius: 999px; border: 0; background: var(--adm-copper); color: #fffdf9;
+      font-size: 0.94rem; font-weight: 700; box-shadow: 0 8px 24px rgba(147, 62, 28, 0.34);
+    }
+    @media (min-width: 680px) { .mobile-fab { display: none; } }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60; background: rgba(24, 18, 12, 0.48); backdrop-filter: blur(3px);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    @media (min-width: 680px) { .modal-backdrop { align-items: center; padding: 24px; } }
+    .modal-sheet {
+      width: 100%; max-width: 600px; max-height: 92dvh; background: var(--adm-surface);
+      border-radius: 24px 24px 0 0; box-shadow: var(--adm-shadow-modal);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    @media (min-width: 680px) { .modal-sheet { border-radius: 24px; max-height: 88dvh; } }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 20px; border-bottom: 1px solid var(--adm-border); }
+    .modal-header h2 { margin: 0; font-family: var(--adm-font-display); font-size: 1.28rem; }
+    .icon-close-btn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--adm-surface-soft); color: var(--adm-ink); display: grid; place-items: center; }
+    .modal-body { padding: 18px 20px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+    .modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--adm-border); background: var(--adm-surface-soft); flex-wrap: wrap; }
+
+    .detail-hero { display: flex; align-items: center; gap: 14px; }
+    .detail-hero-info { flex: 1 1 auto; min-width: 0; }
+    .detail-name { margin: 0; font-family: var(--adm-font-display); font-size: 1.4rem; line-height: 1.18; }
+    .detail-city-line { margin: 4px 0 0; display: inline-flex; align-items: center; gap: 5px; font-size: 0.9rem; color: var(--adm-secondary); }
+    .detail-block { display: flex; flex-direction: column; gap: 7px; }
+    .detail-label { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--adm-muted); }
+    .detail-text { margin: 0; font-size: 0.95rem; }
+    .status-switcher { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .status-switch-btn { min-height: 40px; padding: 6px 8px; border-radius: 12px; border: 1px solid var(--adm-border); background: var(--adm-surface-soft); color: var(--adm-secondary); font-size: 0.82rem; font-weight: 600; }
+    .status-switch-btn.is-active-novo { background: var(--adm-novo-bg); border-color: rgba(74, 69, 64, 0.35); color: var(--adm-novo-ink); }
+    .status-switch-btn.is-active-conversado { background: var(--adm-conv-bg); border-color: rgba(138, 86, 15, 0.35); color: var(--adm-conv-ink); }
+    .status-switch-btn.is-active-parceiro { background: var(--adm-parc-bg); border-color: rgba(34, 84, 55, 0.35); color: var(--adm-parc-ink); }
+    .confirm-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 12px 14px; border-radius: 12px; background: #fbf0dc; border: 1px solid rgba(185, 121, 29, 0.28);
+      font-size: 0.86rem; color: #70450b;
+    }
+    .piece-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .piece-photo-btn { padding: 0; border: 1px solid var(--adm-border); border-radius: 12px; overflow: hidden; aspect-ratio: 1 / 1; background: var(--adm-surface-soft); }
+    .piece-photo-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+    .lightbox-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(15, 12, 10, 0.9); display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .lightbox-img { max-width: 100%; max-height: 86dvh; border-radius: 16px; object-fit: contain; }
+    .lightbox-close { position: fixed; top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.16); color: #fff; display: grid; place-items: center; font-size: 1.2rem; }
+
+    /* Form */
+    .form-grid { display: flex; flex-direction: column; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 0.85rem; font-weight: 700; }
+    .field-input, .field-textarea {
+      width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 12px;
+      border: 1px solid var(--adm-border); background: var(--adm-canvas); font-size: 0.94rem;
+    }
+    .field-textarea { min-height: 86px; resize: vertical; }
+    .field-input:focus, .field-textarea:focus { outline: none; border-color: var(--adm-copper); background: var(--adm-surface); box-shadow: 0 0 0 3px rgba(180, 83, 42, 0.14); }
+    .field-error { margin: 0; font-size: 0.82rem; color: var(--adm-danger); font-weight: 600; }
+    .inline-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .custom-cat-row { display: flex; gap: 8px; }
+    .custom-cat-row .field-input { flex: 1 1 auto; }
+    .checkbox-row { display: flex; align-items: center; gap: 10px; min-height: 38px; cursor: pointer; font-size: 0.9rem; font-weight: 500; }
+    .checkbox-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--adm-copper); }
+    .upload-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .photo-preview-wrap { position: relative; width: 68px; height: 68px; border-radius: 12px; overflow: hidden; border: 1px solid var(--adm-border); }
+    .photo-preview-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-remove-btn { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(30, 26, 23, 0.8); color: #fff; display: grid; place-items: center; font-size: 12px; }
+    .file-btn-label {
+      display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px;
+      border-radius: 999px; border: 1px dashed var(--adm-border-strong); background: var(--adm-surface-soft);
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    }
+    .sr-only-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .link-preview-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.75rem; color: var(--adm-secondary); }
+    .link-preview-pill { padding: 2px 8px; border-radius: 999px; background: var(--adm-surface-soft); border: 1px solid var(--adm-border); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 82px; transform: translateX(-50%); z-index: 90;
+      padding: 10px 18px; border-radius: 999px; background: var(--adm-ink); color: #fffdf9;
+      font-size: 0.88rem; font-weight: 600; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      max-width: calc(100vw - 32px); text-align: center;
+    }
+    @media (min-width: 680px) { .toast { bottom: 24px; } }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="app" class="adm-root"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DEFAULT_CITY = 'Tocantins, MG';
+      const STATUS_LABELS = { novo: 'Novo', conversado: 'Já conversado', parceiro: 'Parceiro' };
+      const STATUS_ORDER = ['novo', 'conversado', 'parceiro'];
+
+      const SCOUTING_REFERENCES = [
+        { label: 'Canequinhas de cobre', category: 'Cobre e Metais', detail: 'Miniaturas e utilitários martelados típicos de MG' },
+        { label: 'Bichinhos artesanais', category: 'Bichinhos e Insetos', detail: 'Esculturas em barro, madeira, cobre ou crochê' },
+        { label: 'Insetos artesanais', category: 'Bichinhos e Insetos', detail: 'Peças decorativas em metal, arame, tecido ou cerâmica' },
+      ];
+
+      const SUGGESTED_CATEGORIES = [
+        'Decoração', 'Sabonetes e Cosméticos', 'Bolsas e Acessórios', 'Madeira e Brinquedos',
+        'Doces e Geleias', 'Crochê', 'Amigurumi', 'Laços', 'Tapetes',
+        'Cobre e Metais', 'Bichinhos e Insetos', 'Cerâmica e Barro', 'Bordado e Tecido',
+      ];
+
+      const SEED_TS = '2026-12-22T12:00:00.000Z';
+      const SEED_ARTISANS = [
+        { id: 'seed-01-alessandra', name: 'Alessandra Vieira Botelho', city: 'Tocantins, MG', phone: '+55 32 9974-0768', address: '', produces: 'Decoração em chinelo', categories: ['Decoração'], piecePhotos: [], notes: '', status: 'novo', featured: false, instagram: 'alessandravieirabotelho', instagramProbavel: false, createdAt: SEED_TS, updatedAt: SEED_TS },
+        { id: 'seed-02-carmem', name: 'Carmem Artesa Eloisa', city: 'Tocantins, MG', phone: '+55 32 9871-3008', address: '', produces: 'Sabonetes e cremes', categories: ['Sabonetes e Cosméticos'], piecePhotos: [], notes: '', status: 'novo', featured: false, instagram: '', instagramProbavel: false, createdAt: SEED_TS, updatedAt: SEED_TS },
+        { id: 'seed-03-glauciane', name: 'Glauciane Artesa (Ateliê Menina Bonita)', city: 'Tocantins, MG', phone: '+55 32 8411-5327', address: '', produces: 'Bolsas', categories: ['Bolsas e Acessórios'], piecePhotos: [], notes: '', status: 'novo', featured: false, instagram: 'glauciane_delfino_bolsas', instagramProbavel: false, createdAt: SEED_TS, updatedAt: SEED_TS },
+        { id: 'seed-04-luana', name: 'Luana Artesa', city: 'Tocantins, MG', phone: '+55 32 9829-1874', address: '', produces: 'Brinquedos de madeirinha de encaixe', categories: ['Madeira e Brinquedos'], piecePhotos: [], notes: '', status: 'novo', featured: false, instagram: '', instagramProbavel: false, createdAt: SEED_TS, updatedAt: SEED_TS },
+        { id: 'seed-05-marcia', name: 'Marcia Bala De Coco', city: 'Tocantins, MG', phone: '+55 32 9901-5866', address: '', produces: 'Bala de coco', categories: ['Doces e Geleias'], piecePhotos: [], notes: 'Confirmar se o perfil @marcia_magda_ pertence mesmo à artesã.', status: 'novo', featured: false, instagram: 'marcia_magda_', instagramProbavel: true, createdAt: SEED_TS, updatedAt: SEED_TS },
+        { id: 'seed-06-eliane', name: 'Eliane', city: 'Tocantins, MG', phone: '+55 32 9925-4531', address: '', produces: 'Crochê', categories: ['Crochê'], piecePhotos: [], notes: '', status: 'novo', featured: false, instagram: '', instagramProbavel: false, createdAt: SEED_TS, updatedAt: SEED_TS },
+        { id: 'seed-07-lucelia', name: 'Lucélia Crochê', city: 'Tocantins, MG', phone: '+55 11 98458-4546', address: '', produces: 'Amigurumi', categories: ['Amigurumi', 'Crochê'], piecePhotos: [], notes: 'DDD 11 — confirmar atendimento em Tocantins, MG.', status: 'novo', featured: false, instagram: '', instagramProbavel: false, createdAt: SEED_TS, updatedAt: SEED_TS },
+        { id: 'seed-08-leticia', name: 'Letícia Mendes', city: 'Tocantins, MG', phone: '+55 32 9994-1242', address: '', produces: 'Laços', categories: ['Laços'], piecePhotos: [], notes: '', status: 'novo', featured: false, instagram: '', instagramProbavel: false, createdAt: SEED_TS, updatedAt: SEED_TS },
+        { id: 'seed-09-neide', name: 'Neide Artesa', city: 'Tocantins, MG', phone: '+55 32 9911-8481', address: '', produces: 'Tapetes', categories: ['Tapetes'], piecePhotos: [], notes: '', status: 'novo', featured: false, instagram: '', instagramProbavel: false, createdAt: SEED_TS, updatedAt: SEED_TS },
+        { id: 'seed-10-joyce', name: 'Joyce', city: 'Tocantins, MG', phone: '+55 32 9935-5868', address: '', produces: 'Amigurumi', categories: ['Amigurumi'], piecePhotos: [], notes: '', status: 'novo', featured: false, instagram: '', instagramProbavel: false, createdAt: SEED_TS, updatedAt: SEED_TS },
+        { id: 'seed-11-thais', name: 'Thais Geleia Peixoto Santiago', city: 'Tocantins, MG', phone: '+55 32 8474-7603', address: '', produces: 'Geleia', categories: ['Doces e Geleias'], piecePhotos: [], notes: '', status: 'novo', featured: false, instagram: '', instagramProbavel: false, createdAt: SEED_TS, updatedAt: SEED_TS },
+        { id: 'seed-12-debora', name: 'Débora Artesa', city: 'Tocantins, MG', phone: '+55 32 9984-1570', address: '', produces: 'Laços', categories: ['Laços'], piecePhotos: [], notes: '', status: 'novo', featured: false, instagram: '', instagramProbavel: false, createdAt: SEED_TS, updatedAt: SEED_TS },
+      ];
+
+      function cloneSeed() {
+        return SEED_ARTISANS.map((a) => ({ ...a, categories: [...a.categories], piecePhotos: [...a.piecePhotos] }));
+      }
+
+      /* Contact link utils */
+      function normalizeBrazilDigits(phone) {
+        const digits = String(phone || '').replace(/\D/g, '');
+        if (!digits) return null;
+        if ((digits.length === 10 || digits.length === 11) && !digits.startsWith('55')) return '55' + digits;
+        if (digits.length === 12 || digits.length === 13) return digits;
+        if (digits.length >= 8 && digits.length <= 15) return digits.startsWith('55') ? digits : '55' + digits;
+        return null;
+      }
+      function buildTelHref(phone) { const d = normalizeBrazilDigits(phone); return d ? 'tel:+' + d : null; }
+      function buildWhatsAppHref(phone) { const d = normalizeBrazilDigits(phone); return d ? 'https://wa.me/' + d : null; }
+      function normalizeInstagramHandle(input) {
+        const t = String(input || '').trim();
+        if (!t) return null;
+        const clean = t
+          .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+          .replace(/^(www\.)?instagram\.com\//i, '')
+          .split(/[?#]/)[0]
+          .replace(/\/+$/, '')
+          .replace(/^@+/, '')
+          .replace(/\s+/g, '');
+        if (!clean || !/^[A-Za-z0-9._]+$/.test(clean)) return null;
+        return clean;
+      }
+      function buildInstagramHref(input) { const h = normalizeInstagramHandle(input); return h ? 'https://instagram.com/' + h : null; }
+      function formatPhoneDisplay(phone) {
+        const d = normalizeBrazilDigits(phone);
+        if (!d) return String(phone || '').trim();
+        if (d.length === 12 && d.startsWith('55')) return '+55 ' + d.slice(2, 4) + ' ' + d.slice(4, 8) + '-' + d.slice(8);
+        if (d.length === 13 && d.startsWith('55')) return '+55 ' + d.slice(2, 4) + ' ' + d.slice(4, 9) + '-' + d.slice(9);
+        return String(phone || '').trim();
+      }
+
+      /* Text & initials */
+      function normalizeSearch(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function getInitials(name) {
+        const parts = String(name || '').trim().split(/\s+/).filter((p) => p && !p.startsWith('('));
+        if (!parts.length) return 'AM';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      /* Safe persistent storage (IndexedDB -> localStorage -> in-memory) */
+      const DB_NAME = 'artesaos-de-minas-preview-db';
+      const STORE = 'artisans';
+      const LS_KEY = 'artesaos-de-minas-preview-v1';
+      const INIT_KEY = 'artesaos-de-minas-preview-init-v1';
+
+      function lsGet(k) { try { return window.localStorage.getItem(k); } catch { return null; } }
+      function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch {} }
+
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          try {
+            if (!window.indexedDB) return reject(new Error('no idb'));
+            const req = window.indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE, { keyPath: 'id' });
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          } catch (e) { reject(e); }
+        });
+      }
+
+      async function storageLoad() {
+        try {
+          const db = await openDB();
+          const rows = await new Promise((res, rej) => {
+            const tx = db.transaction(STORE, 'readonly');
+            const req = tx.objectStore(STORE).getAll();
+            req.onsuccess = () => res(req.result || []);
+            req.onerror = () => rej(req.error);
+          });
+          if (rows.length > 0) { lsSet(INIT_KEY, '1'); db.close(); return rows; }
+          if (lsGet(INIT_KEY) !== '1') {
+            const seed = cloneSeed();
+            await new Promise((res, rej) => {
+              const tx = db.transaction(STORE, 'readwrite');
+              const s = tx.objectStore(STORE);
+              seed.forEach((a) => s.put(a));
+              tx.oncomplete = () => res();
+              tx.onerror = () => rej(tx.error);
+            });
+            lsSet(INIT_KEY, '1'); db.close(); return seed;
+          }
+          db.close(); return [];
+        } catch {
+          const raw = lsGet(LS_KEY);
+          if (raw) { try { const p = JSON.parse(raw); if (Array.isArray(p)) return p; } catch {} }
+          const seed = cloneSeed();
+          lsSet(LS_KEY, JSON.stringify(seed));
+          lsSet(INIT_KEY, '1');
+          return seed;
+        }
+      }
+
+      async function storageSaveAll(list) {
+        lsSet(LS_KEY, JSON.stringify(list));
+        lsSet(INIT_KEY, '1');
+        try {
+          const db = await openDB();
+          await new Promise((res, rej) => {
+            const tx = db.transaction(STORE, 'readwrite');
+            const s = tx.objectStore(STORE);
+            s.clear();
+            list.forEach((a) => s.put(a));
+            tx.oncomplete = () => res();
+            tx.onerror = () => rej(tx.error);
+          });
+          db.close();
+        } catch {}
+      }
+
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const max = 720;
+              const scale = Math.max(img.width, img.height) > max ? max / Math.max(img.width, img.height) : 1;
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.max(1, Math.round(img.width * scale));
+              canvas.height = Math.max(1, Math.round(img.height * scale));
+              const ctx = canvas.getContext('2d');
+              if (!ctx) return resolve(reader.result);
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              const webp = canvas.toDataURL('image/webp', 0.78);
+              resolve(webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.78));
+            };
+            img.onerror = () => reject(new Error('Erro ao carregar imagem.'));
+            img.src = reader.result;
+          };
+          reader.onerror = () => reject(new Error('Erro ao ler imagem.'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /* Brand & UI SVG helpers */
+      let igGradSeq = 0;
+      function phoneSvg() {
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0A84FF" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.07 21 3 13.93 3 5a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2Z"/></svg>';
+      }
+      function waSvg() {
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.8 14.01c-.24.68-1.42 1.3-1.95 1.38-.5.07-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1.01-2.41.26-.29.58-.36.77-.36h.55c.18 0 .42-.07.65.49.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.5-.14.14-.29.29-.12.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.28 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.69-.17 1.37Z"/></svg>';
+      }
+      function igSvg() {
+        const gid = 'ig-g-' + (++igGradSeq);
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FEDA75"/><stop offset="28%" stop-color="#FA7E1E"/><stop offset="55%" stop-color="#D62976"/><stop offset="80%" stop-color="#962FBF"/><stop offset="100%" stop-color="#4F5BD4"/></linearGradient></defs><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="url(#' + gid + ')"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="#FFFFFF" stroke-width="1.9"/><circle cx="17.2" cy="6.8" r="1.25" fill="#FFFFFF"/></svg>';
+      }
+      function starSvg(filled, size) {
+        const s = size || 20;
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + (filled ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+      }
+      function pinSvg() {
+        return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+      }
+
+      function renderContactActions(a, large) {
+        const tel = buildTelHref(a.phone);
+        const wa = buildWhatsAppHref(a.phone);
+        const ig = buildInstagramHref(a.instagram);
+        const handle = normalizeInstagramHandle(a.instagram);
+        return (
+          '<div class="contact-actions' + (large ? ' is-large' : '') + '" role="group" aria-label="Contatos de ' + esc(a.name) + '">' +
+          (tel
+            ? '<a class="contact-btn" href="' + esc(tel) + '" aria-label="Ligar para ' + esc(a.name) + '">' + phoneSvg() + '<span class="contact-btn-label">Ligar</span></a>'
+            : '<span class="contact-btn is-disabled" aria-disabled="true">' + phoneSvg() + '<span class="contact-btn-label">Ligar</span></span>') +
+          (wa
+            ? '<a class="contact-btn" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp de ' + esc(a.name) + '">' + waSvg() + '<span class="contact-btn-label">WhatsApp</span></a>'
+            : '<span class="contact-btn is-disabled" aria-disabled="true">' + waSvg() + '<span class="contact-btn-label">WhatsApp</span></span>') +
+          (ig && handle
+            ? '<a class="contact-btn" href="' + esc(ig) + '" target="_blank" rel="noopener noreferrer" aria-label="Instagram de ' + esc(a.name) + ': @' + esc(handle) + (a.instagramProbavel ? ' (a confirmar)' : '') + '">' + igSvg() + '<span class="contact-btn-label">Instagram</span>' + (a.instagramProbavel ? '<span class="contact-btn-sub">a confirmar</span>' : '') + '</a>'
+            : '<span class="contact-btn is-disabled" aria-disabled="true">' + igSvg() + '<span class="contact-btn-label">Instagram</span></span>') +
+          '</div>'
+        );
+      }
+
+      /* App State */
+      const state = {
+        artisans: [],
+        query: '',
+        categories: [],
+        cities: [],
+        status: 'todos',
+        featuredOnly: false,
+        groupBy: 'none',
+        sortBy: 'featured',
+        filtersOpen: false,
+        openSec: { cat: true, city: true, status: false },
+        radarOpen: false,
+        menuOpen: false,
+        selectedId: null,
+        confirmDelete: false,
+        lightboxSrc: null,
+        formOpen: false,
+        draft: null,
+        customCat: '',
+        formError: '',
+        toast: '',
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        state.toast = msg;
+        render();
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { state.toast = ''; render(); }, 3000);
+      }
+
+      function countActiveFilters() {
+        return state.categories.length + state.cities.length + (state.status !== 'todos' ? 1 : 0) + (state.featuredOnly ? 1 : 0);
+      }
+
+      function getCounts(getter) {
+        const map = new Map();
+        state.artisans.forEach((a) => {
+          const vals = new Set(getter(a).map((v) => String(v || '').trim()).filter(Boolean));
+          vals.forEach((v) => map.set(v, (map.get(v) || 0) + 1));
+        });
+        return Array.from(map.entries()).map(([name, count]) => ({ name, count }))
+          .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'pt-BR'));
+      }
+
+      function getFiltered() {
+        const q = normalizeSearch(state.query);
+        const list = state.artisans.filter((a) => {
+          if (state.featuredOnly && !a.featured) return false;
+          if (state.status !== 'todos' && a.status !== state.status) return false;
+          if (state.categories.length && !a.categories.some((c) => state.categories.includes(c))) return false;
+          if (state.cities.length && !state.cities.includes((a.city || '').trim())) return false;
+          if (q) {
+            const hay = normalizeSearch([a.name, a.city, a.produces, a.categories.join(' '), a.instagram, a.notes, a.address, a.phone].join(' '));
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+        return list.sort((a, b) => {
+          if (state.sortBy === 'featured') {
+            if (a.featured !== b.featured) return a.featured ? -1 : 1;
+            return a.name.localeCompare(b.name, 'pt-BR');
+          }
+          if (state.sortBy === 'recent') return new Date(b.updatedAt) - new Date(a.updatedAt);
+          return a.name.localeCompare(b.name, 'pt-BR');
+        });
+      }
+
+      function getGrouped(list) {
+        if (state.groupBy === 'none') return [{ label: '', items: list }];
+        const map = new Map();
+        list.forEach((a) => {
+          const keys = state.groupBy === 'city'
+            ? [(a.city || '').trim() || 'Sem cidade']
+            : (a.categories.length ? a.categories : ['Sem categoria']);
+          keys.forEach((k) => {
+            if (!map.has(k)) map.set(k, []);
+            map.get(k).push(a);
+          });
+        });
+        return Array.from(map.entries())
+          .map(([label, items]) => ({ label, items }))
+          .sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'));
+      }
+
+      function renderCard(a) {
+        const handle = normalizeInstagramHandle(a.instagram);
+        const thumbs = (a.piecePhotos || []).slice(0, 3);
+        const extra = (a.piecePhotos || []).length - thumbs.length;
+        return (
+          '<article class="artisan-card' + (a.featured ? ' is-featured' : '') + '">' +
+            '<div class="card-header-row">' +
+              '<button type="button" class="card-open-area" data-open-id="' + esc(a.id) + '" aria-label="Ver detalhes de ' + esc(a.name) + '">' +
+                '<div class="card-identity">' +
+                  '<div class="avatar" aria-hidden="true">' + (a.artisanPhoto ? '<img src="' + esc(a.artisanPhoto) + '" alt="" />' : esc(getInitials(a.name))) + '</div>' +
+                  '<div class="card-title-block">' +
+                    '<h3 class="card-name">' + esc(a.name) + '</h3>' +
+                    '<span class="card-city">' + pinSvg() + esc(a.city || 'Minas Gerais') + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<p class="card-produces">' + esc(a.produces || 'Peças artesanais não especificadas') + '</p>' +
+                '<div class="card-tags">' +
+                  '<span class="status-pill status-' + esc(a.status) + '">' + esc(STATUS_LABELS[a.status] || 'Novo') + '</span>' +
+                  a.categories.map((c) => '<span class="category-pill">' + esc(c) + '</span>').join('') +
+                '</div>' +
+                (handle
+                  ? '<div class="card-handle-note"><span>@' + esc(handle) + '</span>' + (a.instagramProbavel ? '<span class="probavel-tag">provável, a confirmar</span>' : '') + '</div>'
+                  : '') +
+                (thumbs.length
+                  ? '<div class="thumb-strip">' + thumbs.map((s) => '<img class="thumb-mini" src="' + esc(s) + '" alt="" />').join('') + (extra > 0 ? '<span class="thumb-more">+' + extra + '</span>' : '') + '</div>'
+                  : '') +
+              '</button>' +
+              '<button type="button" class="star-toggle' + (a.featured ? ' is-featured' : '') + '" data-star-id="' + esc(a.id) + '" aria-label="Destacar ' + esc(a.name) + '">' + starSvg(a.featured, 20) + '</button>' +
+            '</div>' +
+            '<div class="card-contact-bar">' + renderContactActions(a, false) + '</div>' +
+          '</article>'
+        );
+      }
+
+      function renderDetailModal() {
+        const a = state.artisans.find((x) => x.id === state.selectedId);
+        if (!a) return '';
+        const handle = normalizeInstagramHandle(a.instagram);
+        return (
+          '<div class="modal-backdrop" data-close-detail="1" role="dialog" aria-modal="true">' +
+            '<div class="modal-sheet" data-stop="1">' +
+              '<div class="modal-header">' +
+                '<h2>Ficha da artesã</h2>' +
+                '<button type="button" class="icon-close-btn" data-close-detail="1" aria-label="Fechar">✕</button>' +
+              '</div>' +
+              '<div class="modal-body">' +
+                '<div class="detail-hero">' +
+                  '<div class="avatar avatar-lg">' + (a.artisanPhoto ? '<img src="' + esc(a.artisanPhoto) + '" alt="" />' : esc(getInitials(a.name))) + '</div>' +
+                  '<div class="detail-hero-info">' +
+                    '<h3 class="detail-name">' + esc(a.name) + '</h3>' +
+                    '<p class="detail-city-line">' + pinSvg() + esc(a.city || 'Minas Gerais') + '</p>' +
+                  '</div>' +
+                  '<button type="button" class="star-toggle' + (a.featured ? ' is-featured' : '') + '" style="margin:0" data-star-id="' + esc(a.id) + '" aria-label="Destacar">' + starSvg(a.featured, 24) + '</button>' +
+                '</div>' +
+                renderContactActions(a, true) +
+                (handle && a.instagramProbavel
+                  ? '<div class="confirm-banner"><span>Instagram <strong>@' + esc(handle) + '</strong> marcado como perfil provável, a confirmar.</span><button type="button" class="btn btn-secondary" style="min-height:34px;padding:0 12px;font-size:0.8rem" data-confirm-ig="' + esc(a.id) + '">✓ Confirmar perfil</button></div>'
+                  : '') +
+                '<div class="detail-block"><span class="detail-label">Situação do contato</span><div class="status-switcher">' +
+                  STATUS_ORDER.map((st) => '<button type="button" class="status-switch-btn' + (a.status === st ? ' is-active-' + st : '') + '" data-set-status="' + st + '" data-artisan-id="' + esc(a.id) + '">' + esc(STATUS_LABELS[st]) + '</button>').join('') +
+                '</div></div>' +
+                '<div class="detail-block"><span class="detail-label">O que produz</span><p class="detail-text">' + esc(a.produces || 'Não informado') + '</p>' +
+                  (a.categories.length ? '<div class="card-tags">' + a.categories.map((c) => '<span class="category-pill">' + esc(c) + '</span>').join('') + '</div>' : '') +
+                '</div>' +
+                '<div class="detail-block"><span class="detail-label">Telefone / WhatsApp</span><p class="detail-text">' + esc(formatPhoneDisplay(a.phone) || 'Não informado') + '</p></div>' +
+                (a.address ? '<div class="detail-block"><span class="detail-label">Endereço</span><p class="detail-text">' + esc(a.address) + '</p></div>' : '') +
+                (a.notes ? '<div class="detail-block"><span class="detail-label">Observações</span><p class="detail-text">' + esc(a.notes) + '</p></div>' : '') +
+                (a.piecePhotos.length
+                  ? '<div class="detail-block"><span class="detail-label">Fotos das peças (' + a.piecePhotos.length + ')</span><div class="piece-gallery">' +
+                      a.piecePhotos.map((src, i) => '<button type="button" class="piece-photo-btn" data-lightbox="' + esc(src) + '" aria-label="Ampliar foto ' + (i + 1) + '"><img src="' + esc(src) + '" alt="" /></button>').join('') +
+                    '</div></div>'
+                  : '') +
+              '</div>' +
+              '<div class="modal-footer">' +
+                (state.confirmDelete
+                  ? '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:0.84rem;font-weight:600">Excluir?</span><button type="button" class="btn btn-danger" data-delete-confirm="' + esc(a.id) + '">Sim, excluir</button><button type="button" class="btn btn-secondary" data-delete-cancel="1">Cancelar</button></div>'
+                  : '<button type="button" class="btn btn-danger" data-delete-ask="1">Excluir</button>') +
+                '<button type="button" class="btn btn-primary" data-edit-id="' + esc(a.id) + '">Editar ficha</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          (state.lightboxSrc
+            ? '<div class="lightbox-backdrop" data-close-lightbox="1"><button type="button" class="lightbox-close" data-close-lightbox="1" aria-label="Fechar">✕</button><img class="lightbox-img" src="' + esc(state.lightboxSrc) + '" alt="Peça ampliada" data-stop="1" /></div>'
+            : '')
+        );
+      }
+
+      function renderFormModal() {
+        if (!state.formOpen || !state.draft) return '';
+        const d = state.draft;
+        const cities = Array.from(new Set([DEFAULT_CITY, ...state.artisans.map((a) => a.city).filter(Boolean)])).slice(0, 8);
+        const cats = Array.from(new Set([...SUGGESTED_CATEGORIES, ...state.artisans.flatMap((a) => a.categories), ...d.categories]));
+        const tel = buildTelHref(d.phone);
+        const wa = buildWhatsAppHref(d.phone);
+        const ig = buildInstagramHref(d.instagram);
+
+        return (
+          '<div class="modal-backdrop" data-close-form="1" role="dialog" aria-modal="true">' +
+            '<div class="modal-sheet" data-stop="1">' +
+              '<div class="modal-header">' +
+                '<h2>' + (d.id ? 'Editar artesã' : 'Nova artesã') + '</h2>' +
+                '<button type="button" class="icon-close-btn" data-close-form="1" aria-label="Fechar">✕</button>' +
+              '</div>' +
+              '<form id="adm-form" class="modal-body">' +
+                '<div class="form-grid">' +
+                  '<div class="field"><label class="field-label" for="f-name">Nome *</label><input id="f-name" name="name" class="field-input" placeholder="Ex.: Maria do Cobre" value="' + esc(d.name) + '" required /></div>' +
+                  '<div class="field"><label class="field-label" for="f-city">Cidade</label><input id="f-city" name="city" class="field-input" placeholder="Tocantins, MG" value="' + esc(d.city) + '" />' +
+                    '<div class="inline-chips">' + cities.map((c) => '<button type="button" class="chip' + (d.city.trim() === c ? ' is-selected' : '') + '" style="min-height:30px;padding:3px 10px;font-size:0.78rem" data-pick-city="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div></div>' +
+                  '<div class="field"><label class="field-label" for="f-phone">Telefone / WhatsApp</label><input id="f-phone" name="phone" type="tel" class="field-input" placeholder="+55 32 9999-9999" value="' + esc(d.phone) + '" />' +
+                    '<div id="phone-preview" class="link-preview-row">' + (tel ? '<span class="link-preview-pill">' + esc(tel) + '</span>' : '') + (wa ? '<span class="link-preview-pill">' + esc(wa) + '</span>' : '') + '</div></div>' +
+                  '<div class="field"><label class="field-label" for="f-ig">Instagram</label><input id="f-ig" name="instagram" class="field-input" placeholder="@perfil ou instagram.com/perfil" value="' + esc(d.instagram) + '" />' +
+                    '<div id="ig-preview" class="link-preview-row">' + (ig ? '<span class="link-preview-pill">' + esc(ig) + '</span>' : '') + '</div>' +
+                    '<label class="checkbox-row"><input type="checkbox" name="instagramProbavel"' + (d.instagramProbavel ? ' checked' : '') + ' /><span>Perfil provável, a confirmar</span></label></div>' +
+                  '<div class="field"><label class="field-label" for="f-produces">O que produz</label><input id="f-produces" name="produces" class="field-input" placeholder="Ex.: Canequinhas de cobre, bichinhos artesanais..." value="' + esc(d.produces) + '" /></div>' +
+                  '<div class="field"><span class="field-label">Categorias</span><div class="inline-chips">' +
+                    cats.map((c) => '<button type="button" class="chip' + (d.categories.includes(c) ? ' is-selected' : '') + '" style="min-height:32px;padding:4px 10px;font-size:0.8rem" data-form-cat="' + esc(c) + '">' + esc(c) + '</button>').join('') +
+                  '</div><div class="custom-cat-row"><input id="f-custom-cat" class="field-input" placeholder="Adicionar nova categoria..." value="' + esc(state.customCat) + '" /><button type="button" class="btn btn-secondary" data-add-custom-cat="1">+ Incluir</button></div></div>' +
+                  '<div class="field"><span class="field-label">Situação do contato</span><div class="status-switcher">' +
+                    STATUS_ORDER.map((st) => '<button type="button" class="status-switch-btn' + (d.status === st ? ' is-active-' + st : '') + '" data-form-status="' + st + '">' + esc(STATUS_LABELS[st]) + '</button>').join('') +
+                  '</div><label class="checkbox-row"><input type="checkbox" name="featured"' + (d.featured ? ' checked' : '') + ' /><span>★ Destacar na lista</span></label></div>' +
+                  '<div class="field"><label class="field-label" for="f-address">Endereço</label><input id="f-address" name="address" class="field-input" placeholder="Rua, bairro ou referência" value="' + esc(d.address) + '" /></div>' +
+                  '<div class="field"><span class="field-label">Foto do artesão</span><div class="upload-row">' +
+                    (d.artisanPhoto ? '<div class="photo-preview-wrap"><img src="' + esc(d.artisanPhoto) + '" alt="" /><button type="button" class="photo-remove-btn" data-rm-artisan-photo="1">✕</button></div>' : '') +
+                    '<label class="file-btn-label"><span>' + (d.artisanPhoto ? 'Trocar foto' : 'Adicionar foto') + '</span><input type="file" accept="image/*" class="sr-only-input" id="f-artisan-photo" /></label></div></div>' +
+                  '<div class="field"><span class="field-label">Fotos das peças</span><div class="upload-row">' +
+                    d.piecePhotos.map((src, i) => '<div class="photo-preview-wrap"><img src="' + esc(src) + '" alt="" /><button type="button" class="photo-remove-btn" data-rm-piece="' + i + '">✕</button></div>').join('') +
+                    '<label class="file-btn-label"><span>Adicionar fotos</span><input type="file" accept="image/*" multiple class="sr-only-input" id="f-piece-photos" /></label></div></div>' +
+                  '<div class="field"><label class="field-label" for="f-notes">Observações</label><textarea id="f-notes" name="notes" class="field-textarea" placeholder="Preços, prazos, envio para dropshipping...">' + esc(d.notes) + '</textarea></div>' +
+                  (state.formError ? '<p class="field-error">' + esc(state.formError) + '</p>' : '') +
+                '</div>' +
+              '</form>' +
+              '<div class="modal-footer">' +
+                '<button type="button" class="btn btn-secondary" data-close-form="1">Cancelar</button>' +
+                '<button type="submit" form="adm-form" class="btn btn-primary">' + (d.id ? 'Salvar alterações' : 'Cadastrar artesã') + '</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function render() {
+        const activeId = document.activeElement && document.activeElement.id;
+        const selStart = document.activeElement && typeof document.activeElement.selectionStart === 'number' ? document.activeElement.selectionStart : null;
+
+        const catCounts = getCounts((a) => a.categories);
+        const cityCounts = getCounts((a) => [a.city]);
+        const filtered = getFiltered();
+        const grouped = getGrouped(filtered);
+        const activeFilters = countActiveFilters();
+        const hasResettable = activeFilters > 0 || state.query.trim().length > 0;
+        const partners = state.artisans.filter((a) => a.status === 'parceiro').length;
+        const statusCount = (state.status !== 'todos' ? 1 : 0) + (state.featuredOnly ? 1 : 0);
+
+        document.getElementById('app').innerHTML =
+          '<div class="app-shell">' +
+            '<header class="site-header">' +
+              '<div class="header-top">' +
+                '<div class="brand-group">' +
+                  '<div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="hc" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#D47447"/><stop offset="55%" stop-color="#B4532A"/><stop offset="100%" stop-color="#7D3214"/></linearGradient></defs><path d="M12 42 L26 20 L35 33 L42 23 L52 42 Z" fill="url(#hc)"/><circle cx="44" cy="17" r="4" fill="#D47447"/><path d="M12 47 H52" stroke="#7D3214" stroke-width="3.5" stroke-linecap="round"/></svg></div>' +
+                  '<div><h1 class="brand-title">Artesãos de Minas</h1><p class="brand-subtitle">Curadoria e cadastro rápido para coleção de arte mineira</p></div>' +
+                '</div>' +
+                '<div class="header-actions">' +
+                  '<button type="button" class="btn btn-primary header-add-btn" data-open-new="1">+ Nova artesã</button>' +
+                  '<div class="menu-anchor">' +
+                    '<button type="button" class="btn btn-secondary" style="width:42px;padding:0" data-toggle-menu="1" aria-label="Opções de backup">⋮</button>' +
+                    (state.menuOpen
+                      ? '<div class="dropdown-panel" role="menu"><button type="button" class="dropdown-item" data-export-json="1">↓ Exportar backup (JSON)</button><label class="dropdown-item" style="cursor:pointer">↑ Importar backup (JSON)<input type="file" accept=".json,application/json" class="sr-only-input" id="import-json-input" /></label><div class="dropdown-sep"></div><button type="button" class="dropdown-item dropdown-item-danger" data-restore-seed="1">↺ Restaurar dados iniciais</button></div>'
+                      : '') +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="header-meta">' +
+                '<div class="summary-stats"><span><strong>' + state.artisans.length + '</strong> ' + (state.artisans.length === 1 ? 'artesã' : 'artesãs') + '</span><span class="summary-dot"></span><span><strong>' + partners + '</strong> ' + (partners === 1 ? 'parceira' : 'parceiras') + '</span><span class="summary-dot"></span><span><strong>' + cityCounts.length + '</strong> ' + (cityCounts.length === 1 ? 'cidade' : 'cidades') + '</span></div>' +
+                '<button type="button" class="radar-toggle" data-toggle-radar="1">◎ Radar de curadoria ' + (state.radarOpen ? '▴' : '▾') + '</button>' +
+              '</div>' +
+              (state.radarOpen
+                ? '<div class="radar-drawer">' + SCOUTING_REFERENCES.map((r) => '<button type="button" class="radar-item" data-radar-cat="' + esc(r.category) + '"><span class="radar-item-title">' + esc(r.label) + '</span><span class="radar-item-detail">' + esc(r.detail) + '</span></button>').join('') + '</div>'
+                : '') +
+            '</header>' +
+
+            '<section class="controls-sticky" aria-label="Busca e filtros">' +
+              '<div class="search-row">' +
+                '<div class="search-box">' +
+                  '<svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>' +
+                  '<input id="search-input" type="search" class="search-input" placeholder="Buscar nome, peça, cidade ou @..." value="' + esc(state.query) + '" aria-label="Buscar artesãs" />' +
+                  (state.query ? '<button type="button" class="search-clear" data-clear-search="1" aria-label="Limpar busca">✕</button>' : '') +
+                '</div>' +
+                '<button type="button" class="filter-trigger' + (activeFilters > 0 ? ' is-active' : '') + '" aria-expanded="' + state.filtersOpen + '" data-toggle-filters="1">' +
+                  '<span>☰ Filtros</span>' +
+                  (activeFilters > 0 ? '<span class="filter-count-badge">' + activeFilters + '</span>' : '') +
+                  '<span>' + (state.filtersOpen ? '▴' : '▾') + '</span>' +
+                '</button>' +
+                (hasResettable ? '<button type="button" class="clear-filters-btn" data-clear-all="1">✕ Limpar filtros</button>' : '') +
+              '</div>' +
+
+              (state.filtersOpen
+                ? '<div class="filters-panel">' +
+                    '<div class="filter-section"><button type="button" class="filter-section-trigger" data-toggle-sec="cat"><span>Categoria</span><span class="filter-section-meta">' + (state.categories.length ? state.categories.length + ' sel. ' : '') + (state.openSec.cat ? '▴' : '▾') + '</span></button>' +
+                      (state.openSec.cat ? '<div class="filter-section-body">' + catCounts.map((c) => '<button type="button" class="chip' + (state.categories.includes(c.name) ? ' is-selected' : '') + '" data-filter-cat="' + esc(c.name) + '"><span>' + esc(c.name) + '</span><span class="chip-count">' + c.count + '</span></button>').join('') + '</div>' : '') +
+                    '</div>' +
+                    '<div class="filter-section"><button type="button" class="filter-section-trigger" data-toggle-sec="city"><span>Cidade</span><span class="filter-section-meta">' + (state.cities.length ? state.cities.length + ' sel. ' : '') + (state.openSec.city ? '▴' : '▾') + '</span></button>' +
+                      (state.openSec.city ? '<div class="filter-section-body">' + cityCounts.map((c) => '<button type="button" class="chip' + (state.cities.includes(c.name) ? ' is-selected' : '') + '" data-filter-city="' + esc(c.name) + '"><span>' + esc(c.name) + '</span><span class="chip-count">' + c.count + '</span></button>').join('') + '</div>' : '') +
+                    '</div>' +
+                    '<div class="filter-section"><button type="button" class="filter-section-trigger" data-toggle-sec="status"><span>Situação e destaque</span><span class="filter-section-meta">' + (statusCount ? statusCount + ' sel. ' : '') + (state.openSec.status ? '▴' : '▾') + '</span></button>' +
+                      (state.openSec.status
+                        ? '<div class="filter-section-body"><button type="button" class="chip' + (state.status === 'todos' ? ' is-selected' : '') + '" data-filter-status="todos">Todos</button>' +
+                          STATUS_ORDER.map((st) => '<button type="button" class="chip' + (state.status === st ? ' is-selected' : '') + '" data-filter-status="' + st + '">' + esc(STATUS_LABELS[st]) + '</button>').join('') +
+                          '<button type="button" class="chip' + (state.featuredOnly ? ' is-selected' : '') + '" data-toggle-featured-only="1">★ Apenas destaques</button></div>'
+                        : '') +
+                    '</div>' +
+                    '<div class="filters-footer-row"><span class="results-summary">' + filtered.length + ' de ' + state.artisans.length + ' exibidas</span><div style="display:flex;gap:8px">' +
+                      (hasResettable ? '<button type="button" class="btn btn-ghost" data-clear-all="1">Limpar filtros</button>' : '') +
+                      '<button type="button" class="btn btn-secondary" data-toggle-filters="1">Concluir</button></div></div>' +
+                  '</div>'
+                : '') +
+
+              '<div class="toolbar-row">' +
+                '<span class="results-summary">Mostrando <strong>' + filtered.length + '</strong> de ' + state.artisans.length + '</span>' +
+                '<div class="toolbar-controls">' +
+                  '<div class="segmented" role="group" aria-label="Organizar lista">' +
+                    [['none', 'Lista'], ['category', 'Categoria'], ['city', 'Cidade']].map(([v, l]) => '<button type="button" class="segmented-btn' + (state.groupBy === v ? ' is-selected' : '') + '" data-group-by="' + v + '">' + l + '</button>').join('') +
+                  '</div>' +
+                  '<select id="sort-select" class="sort-select" aria-label="Ordenar artesãs">' +
+                    '<option value="featured"' + (state.sortBy === 'featured' ? ' selected' : '') + '>Destaques</option>' +
+                    '<option value="name"' + (state.sortBy === 'name' ? ' selected' : '') + '>Nome (A–Z)</option>' +
+                    '<option value="recent"' + (state.sortBy === 'recent' ? ' selected' : '') + '>Recentes</option>' +
+                  '</select>' +
+                '</div>' +
+              '</div>' +
+            '</section>' +
+
+            '<main class="content-area">' +
+              (filtered.length === 0
+                ? '<div class="empty-state"><h3>Nenhum resultado encontrado</h3><p>Limpe os filtros ou cadastre uma nova artesã na sua curadoria.</p><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">' +
+                    (state.artisans.length ? '<button type="button" class="btn btn-secondary" data-clear-all="1">Limpar filtros</button>' : '') +
+                    '<button type="button" class="btn btn-primary" data-open-new="1">+ Nova artesã</button></div></div>'
+                : grouped.map((g) => '<section class="group-section">' + (g.label ? '<div class="group-heading"><h2>' + esc(g.label) + '</h2><span class="group-count">(' + g.items.length + ')</span></div>' : '') + '<div class="artisan-grid">' + g.items.map(renderCard).join('') + '</div></section>').join('')) +
+            '</main>' +
+
+            '<button type="button" class="mobile-fab" data-open-new="1">+ Nova artesã</button>' +
+            renderDetailModal() +
+            renderFormModal() +
+            (state.toast ? '<div class="toast" role="status">' + esc(state.toast) + '</div>' : '') +
+          '</div>';
+
+        if (activeId) {
+          const el = document.getElementById(activeId);
+          if (el) {
+            el.focus();
+            if (selStart !== null && typeof el.setSelectionRange === 'function') {
+              try { el.setSelectionRange(selStart, selStart); } catch {}
+            }
+          }
+        }
+      }
+
+      /* Event Delegation — never prevents default on <a> contact links */
+      const root = document.getElementById('app');
+
+      root.addEventListener('click', async (e) => {
+        if (e.target.closest('a.contact-btn')) {
+          e.stopPropagation();
+          return;
+        }
+        const t = e.target.closest('[data-open-id],[data-star-id],[data-open-new],[data-toggle-menu],[data-toggle-radar],[data-radar-cat],[data-clear-search],[data-toggle-filters],[data-clear-all],[data-toggle-sec],[data-filter-cat],[data-filter-city],[data-filter-status],[data-toggle-featured-only],[data-group-by],[data-close-detail],[data-confirm-ig],[data-set-status],[data-lightbox],[data-close-lightbox],[data-delete-ask],[data-delete-cancel],[data-delete-confirm],[data-edit-id],[data-close-form],[data-pick-city],[data-form-cat],[data-add-custom-cat],[data-form-status],[data-rm-artisan-photo],[data-rm-piece],[data-export-json],[data-restore-seed],[data-stop]');
+        if (!t) {
+          if (state.menuOpen) { state.menuOpen = false; render(); }
+          return;
+        }
+        if (t.dataset.stop) return;
+
+        if (t.dataset.openId) { state.selectedId = t.dataset.openId; state.confirmDelete = false; state.lightboxSrc = null; render(); return; }
+        if (t.dataset.starId) {
+          const a = state.artisans.find((x) => x.id === t.dataset.starId);
+          if (a) { a.featured = !a.featured; a.updatedAt = new Date().toISOString(); await storageSaveAll(state.artisans); render(); }
+          return;
+        }
+        if (t.dataset.openNew) {
+          state.formOpen = true; state.formError = ''; state.customCat = '';
+          state.draft = { name: '', city: DEFAULT_CITY, phone: '', address: '', produces: '', categories: [], artisanPhoto: undefined, piecePhotos: [], notes: '', status: 'novo', featured: false, instagram: '', instagramProbavel: false };
+          render(); return;
+        }
+        if (t.dataset.toggleMenu) { state.menuOpen = !state.menuOpen; render(); return; }
+        if (t.dataset.toggleRadar) { state.radarOpen = !state.radarOpen; render(); return; }
+        if (t.dataset.radarCat) {
+          const cat = t.dataset.radarCat;
+          const exists = state.artisans.some((a) => a.categories.includes(cat));
+          if (exists) { state.categories = [cat]; state.query = ''; } else { state.query = cat.split(' ')[0]; showToast('Buscando por "' + cat + '".'); }
+          state.radarOpen = false; render(); return;
+        }
+        if (t.dataset.clearSearch) { state.query = ''; render(); return; }
+        if (t.dataset.toggleFilters) { state.filtersOpen = !state.filtersOpen; render(); return; }
+        if (t.dataset.clearAll) { state.query = ''; state.categories = []; state.cities = []; state.status = 'todos'; state.featuredOnly = false; render(); return; }
+        if (t.dataset.toggleSec) { const k = t.dataset.toggleSec; state.openSec[k] = !state.openSec[k]; render(); return; }
+        if (t.dataset.filterCat) {
+          const c = t.dataset.filterCat;
+          state.categories = state.categories.includes(c) ? state.categories.filter((x) => x !== c) : [...state.categories, c];
+          render(); return;
+        }
+        if (t.dataset.filterCity) {
+          const c = t.dataset.filterCity;
+          state.cities = state.cities.includes(c) ? state.cities.filter((x) => x !== c) : [...state.cities, c];
+          render(); return;
+        }
+        if (t.dataset.filterStatus) { state.status = t.dataset.filterStatus; render(); return; }
+        if (t.dataset.toggleFeaturedOnly) { state.featuredOnly = !state.featuredOnly; render(); return; }
+        if (t.dataset.groupBy) { state.groupBy = t.dataset.groupBy; render(); return; }
+        if (t.dataset.closeDetail) { state.selectedId = null; state.confirmDelete = false; state.lightboxSrc = null; render(); return; }
+        if (t.dataset.confirmIg) {
+          const a = state.artisans.find((x) => x.id === t.dataset.confirmIg);
+          if (a) { a.instagramProbavel = false; a.updatedAt = new Date().toISOString(); await storageSaveAll(state.artisans); showToast('Perfil do Instagram confirmado.'); }
+          return;
+        }
+        if (t.dataset.setStatus) {
+          const a = state.artisans.find((x) => x.id === t.dataset.artisanId);
+          if (a && a.status !== t.dataset.setStatus) { a.status = t.dataset.setStatus; a.updatedAt = new Date().toISOString(); await storageSaveAll(state.artisans); showToast('Situação atualizada.'); }
+          return;
+        }
+        if (t.dataset.lightbox) { state.lightboxSrc = t.dataset.lightbox; render(); return; }
+        if (t.dataset.closeLightbox) { state.lightboxSrc = null; render(); return; }
+        if (t.dataset.deleteAsk) { state.confirmDelete = true; render(); return; }
+        if (t.dataset.deleteCancel) { state.confirmDelete = false; render(); return; }
+        if (t.dataset.deleteConfirm) {
+          state.artisans = state.artisans.filter((x) => x.id !== t.dataset.deleteConfirm);
+          state.selectedId = null; state.confirmDelete = false;
+          await storageSaveAll(state.artisans); showToast('Artesã removida.'); return;
+        }
+        if (t.dataset.editId) {
+          const a = state.artisans.find((x) => x.id === t.dataset.editId);
+          if (a) {
+            state.selectedId = null; state.formOpen = true; state.formError = ''; state.customCat = '';
+            state.draft = { ...a, categories: [...a.categories], piecePhotos: [...a.piecePhotos] };
+            render();
+          }
+          return;
+        }
+        if (t.dataset.closeForm) { state.formOpen = false; state.draft = null; render(); return; }
+        if (t.dataset.pickCity && state.draft) { state.draft.city = t.dataset.pickCity; render(); return; }
+        if (t.dataset.formCat && state.draft) {
+          const c = t.dataset.formCat;
+          state.draft.categories = state.draft.categories.includes(c) ? state.draft.categories.filter((x) => x !== c) : [...state.draft.categories, c];
+          render(); return;
+        }
+        if (t.dataset.addCustomCat && state.draft) {
+          const v = state.customCat.trim();
+          if (v && !state.draft.categories.includes(v)) state.draft.categories.push(v);
+          state.customCat = ''; render(); return;
+        }
+        if (t.dataset.formStatus && state.draft) { state.draft.status = t.dataset.formStatus; render(); return; }
+        if (t.dataset.rmArtisanPhoto && state.draft) { state.draft.artisanPhoto = undefined; render(); return; }
+        if (t.dataset.rmPiece !== undefined && state.draft) {
+          const idx = Number(t.dataset.rmPiece);
+          state.draft.piecePhotos = state.draft.piecePhotos.filter((_, i) => i !== idx);
+          render(); return;
+        }
+        if (t.dataset.exportJson) {
+          state.menuOpen = false;
+          const json = JSON.stringify({ app: 'Artesãos de Minas', version: 1, exportedAt: new Date().toISOString(), artisans: state.artisans }, null, 2);
+          const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = 'artesaos-de-minas-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+          showToast('Backup JSON exportado.'); return;
+        }
+        if (t.dataset.restoreSeed) {
+          state.menuOpen = false;
+          if (!window.confirm('Substituir a lista atual pelos 12 dados iniciais de Tocantins, MG?')) { render(); return; }
+          state.artisans = cloneSeed();
+          state.query = ''; state.categories = []; state.cities = []; state.status = 'todos'; state.featuredOnly = false;
+          await storageSaveAll(state.artisans); showToast('Lista inicial restaurada.'); return;
+        }
+      });
+
+      root.addEventListener('input', (e) => {
+        const el = e.target;
+        if (el.id === 'search-input') { state.query = el.value; render(); return; }
+        if (el.id === 'f-custom-cat') { state.customCat = el.value; return; }
+        if (!state.draft) return;
+        if (el.name === 'name') state.draft.name = el.value;
+        else if (el.name === 'city') state.draft.city = el.value;
+        else if (el.name === 'phone') {
+          state.draft.phone = el.value;
+          const box = document.getElementById('phone-preview');
+          if (box) {
+            const tel = buildTelHref(el.value);
+            const wa = buildWhatsAppHref(el.value);
+            box.innerHTML = (tel ? '<span class="link-preview-pill">' + esc(tel) + '</span>' : '') + (wa ? '<span class="link-preview-pill">' + esc(wa) + '</span>' : '');
+          }
+        } else if (el.name === 'instagram') {
+          state.draft.instagram = el.value;
+          const box = document.getElementById('ig-preview');
+          if (box) {
+            const ig = buildInstagramHref(el.value);
+            box.innerHTML = ig ? '<span class="link-preview-pill">' + esc(ig) + '</span>' : '';
+          }
+        } else if (el.name === 'produces') state.draft.produces = el.value;
+        else if (el.name === 'address') state.draft.address = el.value;
+        else if (el.name === 'notes') state.draft.notes = el.value;
+      });
+
+      root.addEventListener('change', async (e) => {
+        const el = e.target;
+        if (el.id === 'sort-select') { state.sortBy = el.value; render(); return; }
+        if (el.id === 'import-json-input' && el.files && el.files[0]) {
+          state.menuOpen = false;
+          try {
+            const parsed = JSON.parse(await el.files[0].text());
+            const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.artisans) ? parsed.artisans : null);
+            if (!list || !list.length) throw new Error('Backup inválido.');
+            state.artisans = list;
+            await storageSaveAll(state.artisans);
+            showToast(list.length + ' artesãs importadas.');
+          } catch (err) {
+            showToast(err.message || 'Erro ao importar JSON.');
+          }
+          return;
+        }
+        if (!state.draft) return;
+        if (el.name === 'instagramProbavel') { state.draft.instagramProbavel = el.checked; return; }
+        if (el.name === 'featured') { state.draft.featured = el.checked; return; }
+        if (el.id === 'f-artisan-photo' && el.files && el.files[0]) {
+          try { state.draft.artisanPhoto = await compressImageFile(el.files[0]); render(); } catch { showToast('Erro ao processar foto.'); }
+          return;
+        }
+        if (el.id === 'f-piece-photos' && el.files && el.files.length) {
+          try {
+            for (const f of Array.from(el.files)) {
+              state.draft.piecePhotos.push(await compressImageFile(f));
+            }
+            render();
+          } catch { showToast('Erro ao processar fotos das peças.'); }
+        }
+      });
+
+      root.addEventListener('submit', async (e) => {
+        if (e.target.id !== 'adm-form' || !state.draft) return;
+        e.preventDefault();
+        const name = state.draft.name.trim();
+        if (!name) { state.formError = 'Informe o nome da artesã ou do artesão.'; render(); return; }
+        const now = new Date().toISOString();
+        const isEdit = Boolean(state.draft.id);
+        const record = {
+          id: state.draft.id || ('artisan-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)),
+          name,
+          city: state.draft.city.trim() || DEFAULT_CITY,
+          phone: state.draft.phone.trim(),
+          address: state.draft.address.trim(),
+          produces: state.draft.produces.trim(),
+          categories: [...state.draft.categories],
+          artisanPhoto: state.draft.artisanPhoto,
+          piecePhotos: [...state.draft.piecePhotos],
+          notes: state.draft.notes.trim(),
+          status: state.draft.status,
+          featured: Boolean(state.draft.featured),
+          instagram: state.draft.instagram.trim(),
+          instagramProbavel: state.draft.instagram.trim() ? Boolean(state.draft.instagramProbavel) : false,
+          createdAt: state.draft.createdAt || now,
+          updatedAt: now,
+        };
+        if (isEdit) {
+          state.artisans = state.artisans.map((a) => (a.id === record.id ? record : a));
+        } else {
+          state.artisans = [record, ...state.artisans];
+        }
+        state.formOpen = false; state.draft = null; state.formError = '';
+        await storageSaveAll(state.artisans);
+        showToast(isEdit ? 'Ficha atualizada com sucesso.' : record.name + ' cadastrada.');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (state.lightboxSrc) { state.lightboxSrc = null; render(); }
+        else if (state.formOpen) { state.formOpen = false; state.draft = null; render(); }
+        else if (state.selectedId) { state.selectedId = null; render(); }
+      });
+
+      storageLoad().then((rows) => { state.artisans = rows; render(); });
+    })();
+  </script>
+</body>
+</html>
